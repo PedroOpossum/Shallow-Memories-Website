@@ -1,10 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Roboto:ital,wdth,wght@1,75,899&family=Sixtyfour:SCAN@-40&display=swap');
-
 @import "tailwindcss";
 
 .font-pixel {
   font-family: "Sixtyfour", sans-serif;
+  font-size: 45px;
   font-variation-settings: "SCAN" -35;
   color: #ffee00;
-  text-shadow: 2px 2px #dceb09;
+  text-shadow: 5px 5px 2px #5b6107;
 }
