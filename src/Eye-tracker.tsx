@@ -14,7 +14,7 @@ function Eye({ x, y, size }: EyeProps) {
   const pupilRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!eyeRef.current || !pupilRef.current) return;
 
       const rect = eyeRef.current.getBoundingClientRect();
@@ -36,10 +36,13 @@ function Eye({ x, y, size }: EyeProps) {
         `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("pointermove", handlePointerMove);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener(
+        "pointermove",
+        handlePointerMove
+      );
     };
   }, [size]);
 
@@ -58,6 +61,7 @@ function Eye({ x, y, size }: EyeProps) {
       <img
         src={eyeImage}
         alt=""
+        draggable={false}
         style={{
           width: "100%",
           height: "100%",
@@ -69,6 +73,7 @@ function Eye({ x, y, size }: EyeProps) {
         ref={pupilRef}
         src={pupilImage}
         alt=""
+        draggable={false}
         style={{
           position: "absolute",
           width: "70%",
