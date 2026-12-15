@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Roboto:ital,wdth,wght@1,75,899&family=Sixtyfour:SCAN@-40&display=swap');
 @import "tailwindcss";
 
@@ -9,35 +10,24 @@
   text-shadow: 5px 5px 2px #5b6107;
 }
 
-
 html,
 body,
 #root {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
+  overflow-x: hidden;
   background: black;
 }
 
-@media (max-width: 767px) {
-  html,
-  body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
+body {
+  overflow-y: auto;
+}
 
-  body {
-    overflow-y: auto;
-  }
-
-  #root {
-    overflow-x: hidden;
-  }
-
-  .eye-container {
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
-    touch-action: pan-y;
-  }
+.eye-container {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
 }
