@@ -3,12 +3,20 @@ import { useEffect, useRef } from "react";
 import eyeImage from "./assets/Eyes.png";
 import pupilImage from "./assets/pupil.png";
 
-function Eye({ x, y, size }) {
-  const eyeRef = useRef(null);
-  const pupilRef = useRef(null);
+interface EyeProps {
+  x: number;
+  y: number;
+  size: number;
+}
+
+function Eye({ x, y, size }: EyeProps) {
+  const eyeRef = useRef<HTMLDivElement | null>(null);
+  const pupilRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!eyeRef.current || !pupilRef.current) return;
+
       const rect = eyeRef.current.getBoundingClientRect();
 
       const centerX = rect.left + rect.width / 2;

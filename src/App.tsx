@@ -1,10 +1,18 @@
 
-import { useState} from 'react'
-import ReactDOM from "react-dom/client";
-import { Router, Routes, Route } from "react-router-dom";
-import './index.css';
+import { useState } from "react";
+import "./index.css";
 import Eye from "./Eye-tracker";
 
+interface EyeData {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+  width: number;
+  height: number;
+  pixelX: number;
+  pixelY: number;
+}
 
 const EYE_COUNT = 30;
 const MIN_SIZE = 60;
@@ -12,8 +20,8 @@ const MAX_SIZE = 180;
 const PADDING = 12;
 const MAX_ATTEMPTS = 500;
 
-function generateEyes() {
-  const eyes = [];
+function generateEyes(): EyeData[] {
+  const eyes: EyeData[] = [];
 
   const screenWidth = window.innerWidth;
   const screenHeight = window.innerHeight;
@@ -68,25 +76,23 @@ function generateEyes() {
         break;
       }
     }
-
   }
 
   return eyes;
 }
 
-
 function App() {
-
-  const [eyes] = useState(() => generateEyes());
+  const [eyes] = useState<EyeData[]>(() => generateEyes());
 
   return (
     <>
-    <div className= "min-h-screen bg-black">
-      <h1 className="text-3xl justify-center pt-4 text-center font-pixel">
-        Shallow Memories
-      </h1> 
-      
+      <div className="min-h-screen bg-black">
+        <h1 className="text-3xl justify-center pt-4 text-center font-pixel">
+          Shallow Memories
+        </h1>
+
         <div className="border-t border-gray-300 w-350 mx-auto"></div>
+
         <div
           style={{
             position: "relative",
@@ -95,22 +101,18 @@ function App() {
             overflow: "hidden",
           }}
         >
-        
-        {eyes.map((eye) => (
-        <Eye
-          key={eye.id}
-          x={eye.x}
-          y={eye.y}
-          size={eye.size}
-        />
-      ))}
-    </div>
-      
+          {eyes.map((eye) => (
+            <Eye
+              key={eye.id}
+              x={eye.x}
+              y={eye.y}
+              size={eye.size}
+            />
+          ))}
+        </div>
       </div>
-      
-      
     </>
-  )
+  );
 }
 
-export default App
+export default App;
