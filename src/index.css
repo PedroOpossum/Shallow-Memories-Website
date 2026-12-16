@@ -32,14 +32,8 @@ body {
   touch-action: pan-y;
 }
 
-
 .heart-falling {
   animation: heart-fall .6s linear forwards;
-  pointer-events: auto;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-drag: none;
 }
 
 @keyframes heart-fall {

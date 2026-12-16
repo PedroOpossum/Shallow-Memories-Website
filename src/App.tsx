@@ -167,6 +167,8 @@ function generateEyes(): EyeData[] {
 }
 
 function App() {
+
+  
   const [eyes, setEyes] = useState<EyeData[]>(() =>
     generateEyes()
   );
@@ -237,8 +239,8 @@ function App() {
     };
 
     setHeartPosition({
-      left: rect.left,
-      top: rect.top,
+      left: rect.left + window.scrollX,
+      top: rect.top + window.scrollY,
       width: isMobile ? 60 : 110,
     });
 
@@ -258,8 +260,8 @@ function App() {
 
       return {
         ...previous,
-        left: event.clientX - dragOffset.current.x,
-        top: event.clientY - dragOffset.current.y,
+        left: event.clientX + window.scrollX - dragOffset.current.x,
+        top: event.clientY + window.scrollY - dragOffset.current.y,
       };
     });
   }
@@ -291,14 +293,16 @@ function App() {
 
       if (isOverTarget) {
         setHeartPosition({
-          left:
-            target.left +
-            (target.width - heart.width) / 2,
-          top:
-            target.top +
-            (target.height - heart.height) / 2,
-          width: heartPosition.width,
-        });
+        left:
+          target.left +
+          window.scrollX +
+          (target.width - heart.width) / 2,
+        top:
+          target.top +
+          window.scrollY +
+          (target.height - heart.height) / 2,
+        width: heartPosition.width,
+      });
 
         setHeartPlaced(true);
       }
@@ -311,13 +315,16 @@ function App() {
     }
   }
 
+  useEffect(() => {
+  window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div
-      id="page-container"
       className="relative isolate min-h-screen w-full bg-black text-white"
     >
       {/* Eye container */}
-      <div className="absolute z-0 top-0 left-0 w-full h-screen overflow-hidden">
+      <div className="absolute z-0 top-0 left-0 w-full h-full overflow-hidden">
         {eyes.map((eye) => (
           <Eye
             key={eye.id}
@@ -347,11 +354,11 @@ function App() {
         Shallow Memories
       </h1>
 
-      {/* Divider */}
-      <div className="relative z-10 border-gray-300 w-3xl border-t-3 max-w-[1400px] mx-auto mt-4" />
+      {/* White box */}
+      <div className="relative z-10 mx-auto mt-8 w-[900px] h-[1000px] bg-white" />
 
       {/* Falling / Draggable Heart */}
-      <div className="absolute top-0 bottom-0 left-0 w-full overflow-visible pointer-events-none z-[9999]">
+      <div className="absolute top-0 bottom-0 left-0 w-full overflow-hidden pointer-events-none z-[9999]">
         <img
           ref={fullHeartRef}
           src={Full_heart}
@@ -366,7 +373,7 @@ function App() {
           style={
             heartPosition
               ? {
-                  position: "fixed",
+                  position: "absolute",
                   left: `${heartPosition.left}px`,
                   top: `${heartPosition.top}px`,
                   width: `${heartPosition.width}px`,
