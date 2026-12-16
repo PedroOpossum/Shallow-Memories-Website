@@ -31,3 +31,33 @@ body {
   overflow: hidden;
   touch-action: pan-y;
 }
+
+.heart-falling {
+  animation: heart-fall .6s linear forwards;
+}
+
+@keyframes heart-fall {
+  0% {
+    top: 0;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  100% {
+    top: calc(100% - 40px - 32px);
+    transform: translateX(-50%) rotate(1125deg);
+  }
+}
+
+@media (max-width: 767px) {
+  @keyframes heart-fall {
+    0% {
+      top: 0;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    100% {
+      top: calc(100% - 60px - 16px);
+      transform: translateX(-50%) rotate(1125deg);
+    }
+  }
+}

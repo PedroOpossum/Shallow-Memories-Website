@@ -30,8 +30,7 @@ function generateEyes(): EyeData[] {
 
   const eyes: EyeData[] = [];
 
-  // MOBILE PORTRAIT:
-  // Five vertically aligned eyes on each side.
+  // Mobile portrait: five eyes on each side.
   if (isMobile && isPortrait) {
     const sideWidth =
       (screenWidth - MOBILE_MARGIN * 2) * 0.30;
@@ -78,8 +77,7 @@ function generateEyes(): EyeData[] {
     return eyes;
   }
 
-  // MOBILE LANDSCAPE AND DESKTOP:
-  // Randomized eyes on the left and right sides.
+  // Mobile landscape and desktop: randomized eyes.
   const sideWidth = isMobile
     ? (screenWidth - MOBILE_MARGIN * 2) * 0.30
     : screenWidth * 0.125;
@@ -169,6 +167,7 @@ function App() {
     () => window.innerWidth < 768
   );
 
+  // Handle resizing and orientation changes.
   useEffect(() => {
     let previousWidth = window.innerWidth;
     let previousHeight = window.innerHeight;
@@ -204,26 +203,24 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div
+      id="page-container"
+      className="relative isolate min-h-screen w-full bg-black text-white"
+    >
+      {/* Heading */}
       <h1
-        className={`justify-center text-center font-pixel ${
+        className={`relative z-0 text-center font-pixel ${
           isMobile ? "text-2xl pt-4" : "text-3xl pt-4"
         }`}
       >
         Shallow Memories
       </h1>
 
-      <div className="border-t border-gray-300 w-350 mx-auto"></div>
+      {/* Divider */}
+      <div className="relative z-0 border-t border-gray-300 w-full max-w-[1400px] mx-auto mt-4" />
 
-      <div
-        className="eye-container"
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "100vh",
-          overflow: "hidden",
-        }}
-      >
+      {/* Eye container */}
+      <div className="relative z-0 w-full h-screen overflow-hidden">
         {eyes.map((eye) => (
           <Eye
             key={eye.id}
@@ -232,6 +229,17 @@ function App() {
             size={eye.size}
           />
         ))}
+      </div>
+
+      {/* Falling heart */}
+      <div className="absolute top-0 bottom-0 left-0 w-full overflow-clip pointer-events-none z-[9999]">
+        <img
+          src="/full_heart.png"
+          alt="Falling heart"
+          className={`absolute left-1/2 ${
+            isMobile ? "w-[60px]" : "w-[110px]"
+          } heart-falling`}
+        />
       </div>
     </div>
   );
