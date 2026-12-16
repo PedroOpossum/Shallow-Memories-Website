@@ -1,6 +1,8 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Eye from "./Eye-tracker";
+import Full_heart from "./assets/full_heart.png";
+import Empty_heart from "./assets/empty_heart.png";
 
 interface EyeData {
   id: number;
@@ -11,6 +13,12 @@ interface EyeData {
   height: number;
   pixelX: number;
   pixelY: number;
+}
+
+interface HeartPosition {
+  left: number;
+  top: number;
+  width: number;
 }
 
 const PADDING = 12;
@@ -167,6 +175,19 @@ function App() {
     () => window.innerWidth < 768
   );
 
+  // References to the actual heart images.
+  const emptyHeartRef = useRef<HTMLImageElement>(null);
+  const fullHeartRef = useRef<HTMLImageElement>(null);
+
+  const dragOffset = useRef({ x: 0, y: 0 });
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [fallFinished, setFallFinished] = useState(false);
+  const [heartPlaced, setHeartPlaced] = useState(false);
+
+  const [heartPosition, setHeartPosition] =
+    useState<HeartPosition | null>(null);
+
   // Handle resizing and orientation changes.
   useEffect(() => {
     let previousWidth = window.innerWidth;
@@ -202,25 +223,101 @@ function App() {
     };
   }, []);
 
+  // Start dragging only after the falling animation finishes.
+  function handleDragStart(
+    event: React.PointerEvent<HTMLImageElement>
+  ) {
+    if (!fallFinished || heartPlaced) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    dragOffset.current = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    };
+
+    setHeartPosition({
+      left: rect.left,
+      top: rect.top,
+      width: isMobile ? 60 : 110,
+    });
+
+    setIsDragging(true);
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  // Move the heart.
+  function handleDragMove(
+    event: React.PointerEvent<HTMLImageElement>
+  ) {
+    if (!isDragging) return;
+
+    setHeartPosition((previous) => {
+      if (!previous) return previous;
+
+      return {
+        ...previous,
+        left: event.clientX - dragOffset.current.x,
+        top: event.clientY - dragOffset.current.y,
+      };
+    });
+  }
+
+  // Release the heart and check whether it is over the frame.
+  function handleDragEnd(
+    event: React.PointerEvent<HTMLImageElement>
+  ) {
+    if (!isDragging || !heartPosition) return;
+
+    const target =
+      emptyHeartRef.current?.getBoundingClientRect();
+
+    const heart =
+      fullHeartRef.current?.getBoundingClientRect();
+
+    if (target && heart) {
+      const heartCenterX =
+        heartPosition.left + heart.width / 2;
+
+      const heartCenterY =
+        heartPosition.top + heart.height / 2;
+
+      const isOverTarget =
+        heartCenterX >= target.left &&
+        heartCenterX <= target.right &&
+        heartCenterY >= target.top &&
+        heartCenterY <= target.bottom;
+
+      if (isOverTarget) {
+        setHeartPosition({
+          left:
+            target.left +
+            (target.width - heart.width) / 2,
+          top:
+            target.top +
+            (target.height - heart.height) / 2,
+          width: heartPosition.width,
+        });
+
+        setHeartPlaced(true);
+      }
+    }
+
+    setIsDragging(false);
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
   return (
     <div
       id="page-container"
       className="relative isolate min-h-screen w-full bg-black text-white"
     >
-      {/* Heading */}
-      <h1
-        className={`relative z-0 text-center font-pixel ${
-          isMobile ? "text-2xl pt-4" : "text-3xl pt-4"
-        }`}
-      >
-        Shallow Memories
-      </h1>
-
-      {/* Divider */}
-      <div className="relative z-0 border-t border-gray-300 w-full max-w-[1400px] mx-auto mt-4" />
-
       {/* Eye container */}
-      <div className="relative z-0 w-full h-screen overflow-hidden">
+      <div className="absolute z-0 top-0 left-0 w-full h-screen overflow-hidden">
         {eyes.map((eye) => (
           <Eye
             key={eye.id}
@@ -231,14 +328,64 @@ function App() {
         ))}
       </div>
 
-      {/* Falling heart */}
-      <div className="absolute top-0 bottom-0 left-0 w-full overflow-clip pointer-events-none z-[9999]">
+      {/* Empty Heart */}
+      <div className="relative z-10 flex justify-center w-full pt-4">
         <img
-          src="/full_heart.png"
-          alt="Falling heart"
-          className={`absolute left-1/2 ${
-            isMobile ? "w-[60px]" : "w-[110px]"
-          } heart-falling`}
+          ref={emptyHeartRef}
+          src={Empty_heart}
+          alt="Empty Frame Heart"
+          className={isMobile ? "w-[60px]" : "w-[110px]"}
+        />
+      </div>
+
+      {/* Heading */}
+      <h1
+        className={`relative z-10 text-center font-pixel ${
+          isMobile ? "text-2xl pt-4" : "text-3xl pt-4"
+        }`}
+      >
+        Shallow Memories
+      </h1>
+
+      {/* Divider */}
+      <div className="relative z-10 border-gray-300 w-3xl border-t-3 max-w-[1400px] mx-auto mt-4" />
+
+      {/* Falling / Draggable Heart */}
+      <div className="absolute top-0 bottom-0 left-0 w-full overflow-visible pointer-events-none z-[9999]">
+        <img
+          ref={fullHeartRef}
+          src={Full_heart}
+          alt="Draggable Heart"
+          draggable={false}
+          onAnimationEnd={() => setFallFinished(true)}
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
+          className={heartPosition ? "" : "heart-falling"}
+          style={
+            heartPosition
+              ? {
+                  position: "fixed",
+                  left: `${heartPosition.left}px`,
+                  top: `${heartPosition.top}px`,
+                  width: `${heartPosition.width}px`,
+                  transform: "none",
+                  pointerEvents: "auto",
+                  touchAction: "none",
+                  userSelect: "none",
+                  cursor: isDragging ? "grabbing" : "grab",
+                  zIndex: 9999,
+                }
+              : {
+                  position: "absolute",
+                  left: "50%",
+                  width: isMobile ? "60px" : "110px",
+                  pointerEvents: fallFinished ? "auto" : "none",
+                  touchAction: "none",
+                  userSelect: "none",
+                }
+          }
         />
       </div>
     </div>
