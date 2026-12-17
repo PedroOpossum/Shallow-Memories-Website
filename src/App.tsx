@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import Eye from "./Eye-tracker";
@@ -187,7 +186,6 @@ function App() {
   const [isDragging, setIsDragging] = useState(false);
   const [fallFinished, setFallFinished] = useState(false);
   const [heartPlaced, setHeartPlaced] = useState(false);
-  const [hasBeenDragged, setHasBeenDragged] = useState(false);
 
   const [heartPosition, setHeartPosition] =
     useState<HeartPosition | null>(null);
@@ -254,7 +252,6 @@ function App() {
     });
 
     setIsDragging(true);
-    setHasBeenDragged(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -394,14 +391,14 @@ function App() {
         className={`relative z-10 mx-auto mt-8 bg-white ${
           isMobile
             ? "w-[200px] h-[400px]"
-            : "w-[900px] h-full"
+            : "w-[900px] h-[900px]"
         }`}
       >
 
       <p className="absolute top-0 left-0 font-pixel2">Shallow Memories is a rhythmic journey through the corridors of memory.</p>
-      
 
-        
+
+
       </div>
 
       {/* Falling / Draggable Heart */}
@@ -427,7 +424,7 @@ function App() {
                   left: `${heartPosition.left}px`,
                   top: `${heartPosition.top}px`,
                   width: `${heartPosition.width}px`,
-                  transform: hasBeenDragged ? "none" : "rotate(45deg)",
+                  transform: isDragging ? "none" : "rotate(45deg)",
                   pointerEvents: "auto",
                   touchAction: "none",
                   userSelect: "none",
