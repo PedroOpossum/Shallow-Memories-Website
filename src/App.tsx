@@ -1,5 +1,6 @@
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
 import Eye from "./Eye-tracker";
 import Full_heart from "./assets/full_heart.png";
 import Empty_heart from "./assets/empty_heart.png";
@@ -9,10 +10,6 @@ interface EyeData {
   x: number;
   y: number;
   size: number;
-  width: number;
-  height: number;
-  pixelX: number;
-  pixelY: number;
 }
 
 interface HeartPosition {
@@ -24,120 +21,131 @@ interface HeartPosition {
 const PADDING = 12;
 const MAX_ATTEMPTS = 500;
 const MOBILE_MARGIN = 12;
+const MOBILE_TOP_OFFSET = 180;
 
-function generateEyes(): EyeData[] {
-  const screenWidth = window.innerWidth;
-  const screenHeight = window.innerHeight;
-
+function generateEyes(
+  screenWidth: number,
+  pageHeight: number
+): EyeData[] {
   const isMobile = screenWidth < 768;
-  const isPortrait = screenHeight >= screenWidth;
-
-  const EYE_COUNT = isMobile ? 10 : 30;
-  const MIN_SIZE = isMobile ? 70 : 60;
-  const MAX_SIZE = isMobile ? 150 : 180;
+  const isPortrait = window.innerHeight >= screenWidth;
 
   const eyes: EyeData[] = [];
 
+  // Desktop settings and placement.
+  if (!isMobile) {
+    const eyeCount = 30;
+    const sideWidth = screenWidth * 0.125;
+
+    for (let i = 0; i < eyeCount; i++) {
+      let placed = false;
+
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        const size = Math.random() * 120 + 60;
+        const width = size;
+        const height = size * 0.67;
+
+        const side = Math.random() < 0.5 ? "left" : "right";
+
+        const pixelX = side === "left" ? Math.random() * (sideWidth - width) + width / 2 : screenWidth * 0.875 + Math.random() * (sideWidth - width) + width / 2;
+
+        const pixelY =
+          Math.random() * (pageHeight - height) + height / 2;
+
+        const overlaps = eyes.some((eye) => {
+          const eyeX = (eye.x / 100) * screenWidth;
+          const eyeY = (eye.y / 100) * pageHeight;
+          const eyeHeight = eye.size * 0.67;
+
+          return (
+            Math.abs(eyeX - pixelX) < (eye.size + width) / 2 + PADDING && Math.abs(eyeY - pixelY) < (eyeHeight + height) / 2 + PADDING
+          );
+        });
+
+        if (!overlaps) {
+          eyes.push({
+            id: i,
+            x: (pixelX / screenWidth) * 100,
+            y: (pixelY / pageHeight) * 100,
+            size,
+          });
+
+          placed = true;
+          break;
+        }
+      }
+
+      if (!placed) {
+        console.warn(`Could not place eye ${i + 1}`);
+      }
+    }
+
+    return eyes;
+  }
+
+  // Mobile: reserve space above the eyes for the heading.
+  const availableHeight = Math.max(0, pageHeight - MOBILE_TOP_OFFSET);
+
   // Mobile portrait: five eyes on each side.
-  if (isMobile && isPortrait) {
-    const sideWidth =
-      (screenWidth - MOBILE_MARGIN * 2) * 0.30;
-
-    const actualMaxSize = Math.min(MAX_SIZE, sideWidth);
-    const actualMinSize = Math.min(MIN_SIZE, actualMaxSize);
-
+  if (isPortrait) {
     const eyesPerSide = 5;
 
-    for (let i = 0; i < EYE_COUNT; i++) {
-      const size =
-        Math.random() * (actualMaxSize - actualMinSize) +
-        actualMinSize;
+    for (let i = 0; i < 10; i++) {
+      const maxSize = Math.min(70, (screenWidth - MOBILE_MARGIN * 2) / 2);
 
-      const width = size;
-      const height = size * 0.67;
+      const minSize = Math.min(40, maxSize);
+
+      const size = Math.random() * (maxSize - minSize) + minSize;
 
       const side = i < eyesPerSide ? "left" : "right";
       const index = i % eyesPerSide;
 
-      const availableHeight = screenHeight - height;
+      const pixelX = side === "left" ? MOBILE_MARGIN + size / 2 : screenWidth - MOBILE_MARGIN - size / 2;
       const spacing = availableHeight / eyesPerSide;
-
-      const pixelY =
-        spacing * index + spacing / 2 + height / 2;
-
-      const pixelX =
-        side === "left"
-          ? MOBILE_MARGIN + sideWidth / 2
-          : screenWidth - MOBILE_MARGIN - sideWidth / 2;
+      const pixelY = MOBILE_TOP_OFFSET + spacing * index + spacing / 2;
 
       eyes.push({
         id: i,
         x: (pixelX / screenWidth) * 100,
-        y: (pixelY / screenHeight) * 100,
+        y: (pixelY / pageHeight) * 100,
         size,
-        width,
-        height,
-        pixelX,
-        pixelY,
       });
     }
 
     return eyes;
   }
 
-  // Mobile landscape and desktop: randomized eyes.
-  const sideWidth = isMobile
-    ? (screenWidth - MOBILE_MARGIN * 2) * 0.30
-    : screenWidth * 0.125;
+  // Mobile landscape: randomized eyes on both sides.
+  const eyeCount = 10;
+  const sideWidth = (screenWidth - MOBILE_MARGIN * 2) * 0.30;
 
-  const actualMaxSize = isMobile
-    ? Math.min(MAX_SIZE, sideWidth)
-    : MAX_SIZE;
+  const maxSize = Math.min(1600, sideWidth);
+  const minSize = Math.min(60, maxSize);
 
-  const actualMinSize = isMobile
-    ? Math.min(MIN_SIZE, actualMaxSize)
-    : MIN_SIZE;
-
-  for (let i = 0; i < EYE_COUNT; i++) {
+  for (let i = 0; i < eyeCount; i++) {
     let placed = false;
 
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-      const size =
-        Math.random() * (actualMaxSize - actualMinSize) +
-        actualMinSize;
+      const size = Math.random() * (maxSize - minSize) + minSize;
 
       const width = size;
       const height = size * 0.67;
 
       const side = Math.random() < 0.5 ? "left" : "right";
 
-      const pixelX = isMobile
-        ? side === "left"
-          ? MOBILE_MARGIN +
-            Math.random() * (sideWidth - width) +
-            width / 2
-          : screenWidth -
-            MOBILE_MARGIN -
-            sideWidth +
-            Math.random() * (sideWidth - width) +
-            width / 2
-        : side === "left"
-          ? Math.random() * (sideWidth - width) +
-            width / 2
-          : screenWidth * 0.875 +
-            Math.random() * (sideWidth - width) +
-            width / 2;
-
-      const pixelY =
-        Math.random() * (screenHeight - height) +
-        height / 2;
+      const pixelX = side === "left" ? MOBILE_MARGIN + Math.random() * Math.max(0, sideWidth - width) + width / 2 : screenWidth - MOBILE_MARGIN - sideWidth + Math.random() * Math.max(0, sideWidth - width) + width / 2;
+      const pixelY = MOBILE_TOP_OFFSET + Math.random() * Math.max(0, availableHeight - height) + height / 2;
 
       const overlaps = eyes.some((eye) => {
+      const eyeX = (eye.x / 100) * screenWidth;
+      const eyeY = (eye.y / 100) * pageHeight;
+      const eyeHeight = eye.size * 0.67;
+
         return (
-          Math.abs(eye.pixelX - pixelX) <
-            (eye.width + width) / 2 + PADDING &&
-          Math.abs(eye.pixelY - pixelY) <
-            (eye.height + height) / 2 + PADDING
+          Math.abs(eyeX - pixelX) <
+            (eye.size + width) / 2 + PADDING &&
+          Math.abs(eyeY - pixelY) <
+            (eyeHeight + height) / 2 + PADDING
         );
       });
 
@@ -145,12 +153,8 @@ function generateEyes(): EyeData[] {
         eyes.push({
           id: i,
           x: (pixelX / screenWidth) * 100,
-          y: (pixelY / screenHeight) * 100,
+          y: (pixelY / pageHeight) * 100,
           size,
-          width,
-          height,
-          pixelX,
-          pixelY,
         });
 
         placed = true;
@@ -167,21 +171,18 @@ function generateEyes(): EyeData[] {
 }
 
 function App() {
+  const pageRef = useRef<HTMLDivElement>(null);
 
-  
-  const [eyes, setEyes] = useState<EyeData[]>(() =>
-    generateEyes()
-  );
-
-  const [isMobile, setIsMobile] = useState(
-    () => window.innerWidth < 768
-  );
-
-  // References to the actual heart images.
   const emptyHeartRef = useRef<HTMLImageElement>(null);
   const fullHeartRef = useRef<HTMLImageElement>(null);
 
   const dragOffset = useRef({ x: 0, y: 0 });
+
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+
+  const [pageHeight, setPageHeight] = useState(() => window.innerHeight);
+
+  const [eyes, setEyes] = useState<EyeData[]>([]);
 
   const [isDragging, setIsDragging] = useState(false);
   const [fallFinished, setFallFinished] = useState(false);
@@ -190,46 +191,53 @@ function App() {
   const [heartPosition, setHeartPosition] =
     useState<HeartPosition | null>(null);
 
-  // Handle resizing and orientation changes.
+  // Measure the full page and generate eyes.
   useEffect(() => {
-    let previousWidth = window.innerWidth;
-    let previousHeight = window.innerHeight;
+    const page = pageRef.current;
+    if (!page) return;
 
-    const handleResize = () => {
-      const currentWidth = window.innerWidth;
-      const currentHeight = window.innerHeight;
+    let previousWidth = 0;
+    let previousHeight = 0;
 
-      const orientationChanged =
-        (previousWidth < previousHeight) !==
-        (currentWidth < currentHeight);
+    const updateLayout = () => {
+      const width = window.innerWidth;
 
-      const breakpointChanged =
-        (previousWidth < 768) !== (currentWidth < 768);
+      const height = Math.max(
+        page.scrollHeight,
+        window.innerHeight
+      );
 
-      if (orientationChanged || breakpointChanged) {
-        previousWidth = currentWidth;
-        previousHeight = currentHeight;
-
-        setIsMobile(currentWidth < 768);
-        setEyes(generateEyes());
-      } else {
-        previousWidth = currentWidth;
-        previousHeight = currentHeight;
+      if (width === previousWidth && height === previousHeight) {
+        return;
       }
+
+      previousWidth = width;
+      previousHeight = height;
+
+      setIsMobile(width < 768);
+      setPageHeight(height);
+      setEyes(generateEyes(width, height));
     };
 
-    window.addEventListener("resize", handleResize);
+    const observer = new ResizeObserver(updateLayout);
+    observer.observe(page);
+
+    window.addEventListener("resize", updateLayout);
+    updateLayout();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      observer.disconnect();
+      window.removeEventListener("resize", updateLayout);
     };
   }, []);
 
-  // Start dragging only after the falling animation finishes.
+  // Start dragging the heart.
   function handleDragStart(
-    event: React.PointerEvent<HTMLImageElement>
+    event: PointerEvent<HTMLImageElement>
   ) {
     if (!fallFinished || heartPlaced) return;
+
+    event.preventDefault();
 
     const rect = event.currentTarget.getBoundingClientRect();
 
@@ -245,45 +253,46 @@ function App() {
     });
 
     setIsDragging(true);
-
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
-  // Move the heart.
+  // Move the heart using document coordinates.
   function handleDragMove(
-    event: React.PointerEvent<HTMLImageElement>
+    event: PointerEvent<HTMLImageElement>
   ) {
     if (!isDragging) return;
+
+    event.preventDefault();
 
     setHeartPosition((previous) => {
       if (!previous) return previous;
 
       return {
         ...previous,
-        left: event.clientX + window.scrollX - dragOffset.current.x,
-        top: event.clientY + window.scrollY - dragOffset.current.y,
+        left:
+          event.clientX +
+          window.scrollX -
+          dragOffset.current.x,
+        top:
+          event.clientY +
+          window.scrollY -
+          dragOffset.current.y,
       };
     });
   }
 
-  // Release the heart and check whether it is over the frame.
+  // Drop the heart into the empty frame.
   function handleDragEnd(
-    event: React.PointerEvent<HTMLImageElement>
+    event: PointerEvent<HTMLImageElement>
   ) {
     if (!isDragging || !heartPosition) return;
 
-    const target =
-      emptyHeartRef.current?.getBoundingClientRect();
-
-    const heart =
-      fullHeartRef.current?.getBoundingClientRect();
+    const target = emptyHeartRef.current?.getBoundingClientRect();
+    const heart = fullHeartRef.current?.getBoundingClientRect();
 
     if (target && heart) {
-      const heartCenterX =
-        heartPosition.left + heart.width / 2;
-
-      const heartCenterY =
-        heartPosition.top + heart.height / 2;
+      const heartCenterX = heart.left + heart.width / 2;
+      const heartCenterY = heart.top + heart.height / 2;
 
       const isOverTarget =
         heartCenterX >= target.left &&
@@ -293,16 +302,16 @@ function App() {
 
       if (isOverTarget) {
         setHeartPosition({
-        left:
-          target.left +
-          window.scrollX +
-          (target.width - heart.width) / 2,
-        top:
-          target.top +
-          window.scrollY +
-          (target.height - heart.height) / 2,
-        width: heartPosition.width,
-      });
+          left:
+            target.left +
+            window.scrollX +
+            (target.width - heart.width) / 2,
+          top:
+            target.top +
+            window.scrollY +
+            (target.height - heart.height) / 2,
+          width: heartPosition.width,
+        });
 
         setHeartPlaced(true);
       }
@@ -315,16 +324,21 @@ function App() {
     }
   }
 
+  // Start at the top of the page on refresh.
   useEffect(() => {
-  window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, []);
 
   return (
     <div
-      className="relative isolate min-h-screen w-full bg-black text-white"
+      ref={pageRef}
+      className="relative isolate min-h-screen w-full overflow-x-clip bg-black text-white"
     >
-      {/* Eye container */}
-      <div className="absolute z-0 top-0 left-0 w-full h-full overflow-hidden">
+      {/* Eyes covering the entire page */}
+      <div
+        className="absolute top-0 left-0 w-full overflow-hidden pointer-events-none z-0"
+        style={{ height: `${pageHeight}px` }}
+      >
         {eyes.map((eye) => (
           <Eye
             key={eye.id}
@@ -342,6 +356,7 @@ function App() {
           src={Empty_heart}
           alt="Empty Frame Heart"
           className={isMobile ? "w-[60px]" : "w-[110px]"}
+          draggable={false}
         />
       </div>
 
@@ -354,11 +369,20 @@ function App() {
         Shallow Memories
       </h1>
 
-      {/* White box */}
-      <div className="relative z-10 mx-auto mt-8 w-[900px] h-[1000px] bg-white" />
+      {/* White Box */}
+      <div
+        className={`relative z-10 mx-auto mt-8 bg-white ${
+          isMobile
+            ? "w-[200px] h-[600px]"
+            : "w-[900px] h-[1000px]"
+        }`}
+      />
 
       {/* Falling / Draggable Heart */}
-      <div className="absolute top-0 bottom-0 left-0 w-full overflow-hidden pointer-events-none z-[9999]">
+      <div
+        className="absolute top-0 left-0 w-full pointer-events-none z-[9999]"
+        style={{ height: `${pageHeight}px` }}
+      >
         <img
           ref={fullHeartRef}
           src={Full_heart}
