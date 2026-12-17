@@ -172,7 +172,7 @@ function generateEyes(
 
 function App() {
   const pageRef = useRef<HTMLDivElement>(null);
-
+  const whiteBoxRef = useRef<HTMLDivElement>(null);
   const emptyHeartRef = useRef<HTMLImageElement>(null);
   const fullHeartRef = useRef<HTMLImageElement>(null);
 
@@ -187,6 +187,7 @@ function App() {
   const [isDragging, setIsDragging] = useState(false);
   const [fallFinished, setFallFinished] = useState(false);
   const [heartPlaced, setHeartPlaced] = useState(false);
+  const [hasBeenDragged, setHasBeenDragged] = useState(false);
 
   const [heartPosition, setHeartPosition] =
     useState<HeartPosition | null>(null);
@@ -253,6 +254,7 @@ function App() {
     });
 
     setIsDragging(true);
+    setHasBeenDragged(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -324,6 +326,23 @@ function App() {
     }
   }
 
+  // Position the heart 30px beneath the white box after falling.
+  function handleHeartFall() {
+    const box = whiteBoxRef.current?.getBoundingClientRect();
+
+    if (!box) return;
+
+    const heartWidth = isMobile ? 60 : 110;
+
+    setHeartPosition({
+      left: window.innerWidth / 2 - heartWidth / 2,
+      top: box.bottom + window.scrollY + 30,
+      width: heartWidth,
+    });
+
+    setFallFinished(true);
+  }
+
   // Start at the top of the page on refresh.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -371,12 +390,19 @@ function App() {
 
       {/* White Box */}
       <div
+        ref={whiteBoxRef}
         className={`relative z-10 mx-auto mt-8 bg-white ${
           isMobile
-            ? "w-[200px] h-[600px]"
-            : "w-[900px] h-[1000px]"
+            ? "w-[200px] h-[400px]"
+            : "w-[900px] h-full"
         }`}
-      />
+      >
+
+      <p className="absolute top-0 left-0 font-pixel2">Shallow Memories is a rhythmic journey through the corridors of memory.</p>
+      
+
+        
+      </div>
 
       {/* Falling / Draggable Heart */}
       <div
@@ -388,7 +414,7 @@ function App() {
           src={Full_heart}
           alt="Draggable Heart"
           draggable={false}
-          onAnimationEnd={() => setFallFinished(true)}
+          onAnimationEnd={handleHeartFall}
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
@@ -401,7 +427,7 @@ function App() {
                   left: `${heartPosition.left}px`,
                   top: `${heartPosition.top}px`,
                   width: `${heartPosition.width}px`,
-                  transform: "none",
+                  transform: hasBeenDragged ? "none" : "rotate(45deg)",
                   pointerEvents: "auto",
                   touchAction: "none",
                   userSelect: "none",

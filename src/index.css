@@ -1,14 +1,29 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Roboto:ital,wdth,wght@1,75,899&family=Sixtyfour:SCAN@-40&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=Rubik+Iso&display=swap');
 @import "tailwindcss";
 
 .font-pixel {
-  font-family: "Sixtyfour", sans-serif;
+  font-family: "Rubik Iso", sans-serif;
   font-size: 45px;
-  font-variation-settings: "SCAN" -35;
   color: #ffee00;
-  text-shadow: 5px 5px 2px #5b6107;
+  text-shadow: 2px 2px 1px #bdca00;
+  word-spacing: 5px;
+  text-transform: uppercase;
 }
+
+
+.font-pixel2 {
+  font-family: "DotGothic16", sans-serif;
+  font-size: 25px;
+  color: #000000;
+  word-spacing: 5px;
+}
+
+@media (max-width: 767px) {
+  .font-pixel2 {
+    font-size: 11px;
+  }
+}
+
 
 html,
 body,
