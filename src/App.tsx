@@ -553,26 +553,41 @@ function App() {
     });
   }
 
-  // Release the knife. Navigate if it is dropped on the heart.
+  // Release the knife. Navigate only if the heart has been placed.
   function handleKnifeDragEnd(
     event: PointerEvent<HTMLImageElement>
   ) {
     if (!isKnifeDragging) return;
 
-    const knife = knifeImageRef.current?.getBoundingClientRect();
-    const heart = fullHeartRef.current?.getBoundingClientRect();
+    event.preventDefault();
 
-    if (fallFinished && knife && heart) {
-      const knifeCenterX = knife.left + knife.width / 2;
-      const knifeCenterY = knife.top + knife.height / 2;
+    const heart = fullHeartRef.current?.getBoundingClientRect();
+    const knifeRect = event.currentTarget.getBoundingClientRect();
+
+    if (heart) {
+      const knifeLeft =
+        event.clientX - knifeDragOffset.current.x;
+
+      const knifeTop =
+        event.clientY - knifeDragOffset.current.y;
+
+      const knifeWidth = knifeRect.width;
+      const knifeHeight = knifeRect.height;
 
       const isOverHeart =
-        knifeCenterX >= heart.left &&
-        knifeCenterX <= heart.right &&
-        knifeCenterY >= heart.top &&
-        knifeCenterY <= heart.bottom;
+        knifeLeft < heart.right &&
+        knifeLeft + knifeWidth > heart.left &&
+        knifeTop < heart.bottom &&
+        knifeTop + knifeHeight > heart.top;
 
-      if (isOverHeart) {
+      // Navigation is locked until the heart is placed in its frame.
+      if (isOverHeart && heartPlaced && fallFinished) {
+        setIsKnifeDragging(false);
+
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+
         const secret = crypto.randomUUID();
 
         sessionStorage.setItem("PainAccess", secret);
@@ -706,7 +721,9 @@ function App() {
             onPointerDown={handleKnifeDragStart}
             onPointerMove={handleKnifeDragMove}
             onPointerUp={handleKnifeDragEnd}
-            onPointerCancel={handleKnifeDragEnd}
+            onPointerCancel={() => {
+              setIsKnifeDragging(false);
+            }}
             style={{
               position: "absolute",
               left: `${knifePosition.left}px`,
