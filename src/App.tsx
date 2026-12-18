@@ -4,6 +4,7 @@ import type { PointerEvent } from "react";
 import Eye from "./Eye-tracker";
 import Full_heart from "./assets/full_heart.png";
 import Empty_heart from "./assets/empty_heart.png";
+import Knife from "./assets/Knife.png";
 
 interface EyeData {
   id: number;
@@ -16,6 +17,13 @@ interface HeartPosition {
   left: number;
   top: number;
   width: number;
+}
+
+interface KnifePosition {
+  left: number;
+  top: number;
+  width: number;
+  rotation: number;
 }
 
 const PADDING = 12;
@@ -47,7 +55,12 @@ function generateEyes(
 
         const side = Math.random() < 0.5 ? "left" : "right";
 
-        const pixelX = side === "left" ? Math.random() * (sideWidth - width) + width / 2 : screenWidth * 0.875 + Math.random() * (sideWidth - width) + width / 2;
+        const pixelX =
+          side === "left"
+            ? Math.random() * (sideWidth - width) + width / 2
+            : screenWidth * 0.875 +
+              Math.random() * (sideWidth - width) +
+              width / 2;
 
         const pixelY =
           Math.random() * (pageHeight - height) + height / 2;
@@ -58,7 +71,10 @@ function generateEyes(
           const eyeHeight = eye.size * 0.67;
 
           return (
-            Math.abs(eyeX - pixelX) < (eye.size + width) / 2 + PADDING && Math.abs(eyeY - pixelY) < (eyeHeight + height) / 2 + PADDING
+            Math.abs(eyeX - pixelX) <
+              (eye.size + width) / 2 + PADDING &&
+            Math.abs(eyeY - pixelY) <
+              (eyeHeight + height) / 2 + PADDING
           );
         });
 
@@ -91,7 +107,10 @@ function generateEyes(
     const eyesPerSide = 5;
 
     for (let i = 0; i < 10; i++) {
-      const maxSize = Math.min(70, (screenWidth - MOBILE_MARGIN * 2) / 2);
+      const maxSize = Math.min(
+        70,
+        (screenWidth - MOBILE_MARGIN * 2) / 2
+      );
 
       const minSize = Math.min(40, maxSize);
 
@@ -100,9 +119,14 @@ function generateEyes(
       const side = i < eyesPerSide ? "left" : "right";
       const index = i % eyesPerSide;
 
-      const pixelX = side === "left" ? MOBILE_MARGIN + size / 2 : screenWidth - MOBILE_MARGIN - size / 2;
+      const pixelX =
+        side === "left"
+          ? MOBILE_MARGIN + size / 2
+          : screenWidth - MOBILE_MARGIN - size / 2;
+
       const spacing = availableHeight / eyesPerSide;
-      const pixelY = MOBILE_TOP_OFFSET + spacing * index + spacing / 2;
+      const pixelY =
+        MOBILE_TOP_OFFSET + spacing * index + spacing / 2;
 
       eyes.push({
         id: i,
@@ -133,8 +157,21 @@ function generateEyes(
 
       const side = Math.random() < 0.5 ? "left" : "right";
 
-      const pixelX = side === "left" ? MOBILE_MARGIN + Math.random() * Math.max(0, sideWidth - width) + width / 2 : screenWidth - MOBILE_MARGIN - sideWidth + Math.random() * Math.max(0, sideWidth - width) + width / 2;
-      const pixelY = MOBILE_TOP_OFFSET + Math.random() * Math.max(0, availableHeight - height) + height / 2;
+      const pixelX =
+        side === "left"
+          ? MOBILE_MARGIN +
+            Math.random() * Math.max(0, sideWidth - width) +
+            width / 2
+          : screenWidth -
+            MOBILE_MARGIN -
+            sideWidth +
+            Math.random() * Math.max(0, sideWidth - width) +
+            width / 2;
+
+      const pixelY =
+        MOBILE_TOP_OFFSET +
+        Math.random() * Math.max(0, availableHeight - height) +
+        height / 2;
 
       const overlaps = eyes.some((eye) => {
         const eyeX = (eye.x / 100) * screenWidth;
@@ -175,12 +212,18 @@ function App() {
   const whiteBoxRef = useRef<HTMLDivElement>(null);
   const emptyHeartRef = useRef<HTMLImageElement>(null);
   const fullHeartRef = useRef<HTMLImageElement>(null);
+  const knifeOriginRef = useRef<HTMLDivElement>(null);
 
   const dragOffset = useRef({ x: 0, y: 0 });
+  const knifeDragOffset = useRef({ x: 0, y: 0 });
 
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [isMobile, setIsMobile] = useState(
+    () => window.innerWidth < 768
+  );
 
-  const [pageHeight, setPageHeight] = useState(() => window.innerHeight);
+  const [pageHeight, setPageHeight] = useState(
+    () => window.innerHeight
+  );
 
   const [eyes, setEyes] = useState<EyeData[]>([]);
 
@@ -194,6 +237,13 @@ function App() {
 
   // Three-click eye interaction.
   const [eyeClickCount, setEyeClickCount] = useState(0);
+
+  // Knife states.
+  const [knifePosition, setKnifePosition] =
+    useState<KnifePosition | null>(null);
+
+  const [isKnifeAnimating, setIsKnifeAnimating] = useState(false);
+  const [isKnifeDragging, setIsKnifeDragging] = useState(false);
 
   function handleEyeClick() {
     setEyeClickCount((previous) => Math.min(previous + 1, 3));
@@ -238,6 +288,117 @@ function App() {
       window.removeEventListener("resize", updateLayout);
     };
   }, []);
+
+  // Launch the knife after the third eye click.
+  useEffect(() => {
+    if (eyeClickCount !== 3) return;
+
+    const origin = knifeOriginRef.current?.getBoundingClientRect();
+    const box = whiteBoxRef.current?.getBoundingClientRect();
+
+    if (!origin || !box) return;
+
+    const mobile = window.innerWidth < 768;
+    const knifeWidth = mobile ? 90 : 150;
+
+    const startLeft =
+      origin.left +
+      window.scrollX +
+      origin.width / 2 -
+      knifeWidth / 2;
+
+    const startTop =
+      origin.top +
+      window.scrollY +
+      origin.height / 2 -
+      knifeWidth / 2;
+
+    // Randomly choose the left or right direction.
+    const direction = Math.random() < 0.5 ? -1 : 1;
+    const distance = mobile ? 70 : 180;
+
+    const targetLeft = Math.max(
+      8,
+      Math.min(
+        window.innerWidth - knifeWidth - 8,
+        startLeft + direction * distance
+      )
+    );
+
+    // Land 30px beneath the white box.
+    const targetTop = box.bottom + window.scrollY + 30;
+
+    const start: KnifePosition = {
+      left: startLeft,
+      top: startTop,
+      width: knifeWidth,
+      rotation: -30,
+    };
+
+    const target: KnifePosition = {
+      left: targetLeft,
+      top: targetTop,
+      width: knifeWidth,
+      rotation: 360,
+    };
+
+    setKnifePosition(start);
+    setIsKnifeAnimating(true);
+
+    const duration = 850;
+    const dy = targetTop - startTop;
+    const dx = targetLeft - startLeft;
+
+    // Controls how high the knife travels before falling.
+    const arcHeight = Math.max(
+      mobile ? 160 : 220,
+      Math.min(mobile ? 280 : 400, dy * 0.8)
+    );
+
+    let startTime: number | null = null;
+    let animationFrame = 0;
+
+    const animateKnife = (timestamp: number) => {
+      if (startTime === null) {
+        startTime = timestamp;
+      }
+
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Horizontal movement.
+      const currentX = startLeft + dx * progress;
+
+      // Parabolic movement with continuous downward acceleration.
+      const currentY =
+        startTop +
+        dy * progress -
+        4 * arcHeight * progress * (1 - progress);
+
+      // Rotate the knife while it travels.
+      const currentRotation = -30 + 390 * progress;
+
+      setKnifePosition({
+        left: currentX,
+        top: currentY,
+        width: knifeWidth,
+        rotation: currentRotation,
+      });
+
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(animateKnife);
+      } else {
+        setKnifePosition(target);
+        setIsKnifeAnimating(false);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(animateKnife);
+
+    return () => {
+      cancelAnimationFrame(animationFrame);
+    };
+  }, [eyeClickCount]);
 
   // Start dragging the heart.
   function handleDragStart(
@@ -350,6 +511,63 @@ function App() {
     setFallFinished(true);
   }
 
+  // Start dragging the knife.
+  function handleKnifeDragStart(
+    event: PointerEvent<HTMLImageElement>
+  ) {
+    if (isKnifeAnimating || !knifePosition) return;
+
+    event.preventDefault();
+
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    knifeDragOffset.current = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    };
+
+    setIsKnifeDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  // Move the knife using document coordinates.
+  function handleKnifeDragMove(
+    event: PointerEvent<HTMLImageElement>
+  ) {
+    if (!isKnifeDragging) return;
+
+    event.preventDefault();
+
+    setKnifePosition((previous) => {
+      if (!previous) return previous;
+
+      return {
+        ...previous,
+        left:
+          event.clientX +
+          window.scrollX -
+          knifeDragOffset.current.x,
+        top:
+          event.clientY +
+          window.scrollY -
+          knifeDragOffset.current.y,
+      };
+    });
+  }
+
+  // Release the knife.
+  function handleKnifeDragEnd(
+    event: PointerEvent<HTMLImageElement>
+  ) {
+    if (!isKnifeDragging) return;
+
+    setIsKnifeDragging(false);
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
   // Start at the top of the page on refresh.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -404,9 +622,6 @@ function App() {
             : "w-[900px] h-[900px]"
         }`}
       >
-
-     
-
         <p className="absolute top-0 left-1/2 -translate-x-1/2 w-full font-pixel2 text-center">
           Shallow Memories is a rhythmic journey through the corridors of a traumatic
           <span className=" !text-[#fbff00] [text-shadow:1px_1px_1px_#a4a700] md:[text-shadow:2px_2px_2px_#a4a700]">
@@ -424,23 +639,30 @@ function App() {
           </ul>
 
           {/* Small Black Box with Eye */}
-          <div className="relative mx-auto mt-8 w-[100px] h-[100px] md:w-[150px] md:h-[150px] bg-black flex items-center justify-center z-20">
-          {eyeClickCount < 3 && (
-            <div
-              onClick={handleEyeClick}
-              className="cursor-pointer transition-all duration-500"
-              style={{
-                filter:
-                  eyeClickCount === 0
-                    ? "none"
-                    : eyeClickCount === 1
-                    ? "brightness(1.3) saturate(3) hue-rotate(339deg)"
-                    : "brightness(1.3) saturate(3) hue-rotate(691deg)",
-              }}
-            >
-              <Eye x={50} y={50} size={window.innerWidth < 768 ? 100 : 200} />
-            </div>
-          )}
+          <div
+            ref={knifeOriginRef}
+            className="relative mx-auto mt-8 w-[100px] h-[100px] md:w-[150px] md:h-[150px] bg-black flex items-center justify-center z-20"
+          >
+            {eyeClickCount < 3 && (
+              <div
+                onClick={handleEyeClick}
+                className="cursor-pointer transition-all duration-500"
+                style={{
+                  filter:
+                    eyeClickCount === 0
+                      ? "none"
+                      : eyeClickCount === 1
+                      ? "brightness(1.3) saturate(3) hue-rotate(339deg)"
+                      : "brightness(1.3) saturate(3) hue-rotate(691deg)",
+                }}
+              >
+                <Eye
+                  x={50}
+                  y={50}
+                  size={window.innerWidth < 768 ? 100 : 200}
+                />
+              </div>
+            )}
           </div>
 
           <span className="block text-[13px] md:text-[30px] mt-10 underline decoration-black decoration-2 underline-offset-4">
@@ -448,6 +670,36 @@ function App() {
           </span>
         </p>
       </div>
+
+      {/* Falling / Draggable Knife */}
+      {knifePosition && (
+        <div
+          className="absolute top-0 left-0 w-full pointer-events-none z-[10000]"
+          style={{ height: `${pageHeight}px` }}
+        >
+          <img
+            src={Knife}
+            alt="Draggable Knife"
+            draggable={false}
+            onPointerDown={handleKnifeDragStart}
+            onPointerMove={handleKnifeDragMove}
+            onPointerUp={handleKnifeDragEnd}
+            onPointerCancel={handleKnifeDragEnd}
+            style={{
+              position: "absolute",
+              left: `${knifePosition.left}px`,
+              top: `${knifePosition.top}px`,
+              width: `${knifePosition.width}px`,
+              transform: `rotate(${knifePosition.rotation}deg)`,
+              pointerEvents: isKnifeAnimating ? "none" : "auto",
+              touchAction: "none",
+              userSelect: "none",
+              cursor: isKnifeDragging ? "grabbing" : "grab",
+              zIndex: 10000,
+            }}
+          />
+        </div>
+      )}
 
       {/* Falling / Draggable Heart */}
       <div
