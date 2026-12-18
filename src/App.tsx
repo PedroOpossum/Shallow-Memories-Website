@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import Eye from "./Eye-tracker";
 import Full_heart from "./assets/full_heart.png";
 import Empty_heart from "./assets/empty_heart.png";
@@ -208,11 +209,14 @@ function generateEyes(
 }
 
 function App() {
+  const navigate = useNavigate();
+
   const pageRef = useRef<HTMLDivElement>(null);
   const whiteBoxRef = useRef<HTMLDivElement>(null);
   const emptyHeartRef = useRef<HTMLImageElement>(null);
   const fullHeartRef = useRef<HTMLImageElement>(null);
   const knifeOriginRef = useRef<HTMLDivElement>(null);
+  const knifeImageRef = useRef<HTMLImageElement>(null);
 
   const dragOffset = useRef({ x: 0, y: 0 });
   const knifeDragOffset = useRef({ x: 0, y: 0 });
@@ -313,7 +317,6 @@ function App() {
       origin.height / 2 -
       knifeWidth / 2;
 
-    // Randomly choose the left or right direction.
     const direction = Math.random() < 0.5 ? -1 : 1;
     const distance = mobile ? 70 : 180;
 
@@ -325,7 +328,6 @@ function App() {
       )
     );
 
-    // Land 30px beneath the white box.
     const targetTop = box.bottom + window.scrollY + 30;
 
     const start: KnifePosition = {
@@ -349,7 +351,6 @@ function App() {
     const dy = targetTop - startTop;
     const dx = targetLeft - startLeft;
 
-    // Controls how high the knife travels before falling.
     const arcHeight = Math.max(
       mobile ? 160 : 220,
       Math.min(mobile ? 280 : 400, dy * 0.8)
@@ -366,16 +367,13 @@ function App() {
       const elapsed = timestamp - startTime;
       const progress = Math.min(elapsed / duration, 1);
 
-      // Horizontal movement.
       const currentX = startLeft + dx * progress;
 
-      // Parabolic movement with continuous downward acceleration.
       const currentY =
         startTop +
         dy * progress -
         4 * arcHeight * progress * (1 - progress);
 
-      // Rotate the knife while it travels.
       const currentRotation = -30 + 390 * progress;
 
       setKnifePosition({
@@ -555,11 +553,34 @@ function App() {
     });
   }
 
-  // Release the knife.
+  // Release the knife. Navigate if it is dropped on the heart.
   function handleKnifeDragEnd(
     event: PointerEvent<HTMLImageElement>
   ) {
     if (!isKnifeDragging) return;
+
+    const knife = knifeImageRef.current?.getBoundingClientRect();
+    const heart = fullHeartRef.current?.getBoundingClientRect();
+
+    if (fallFinished && knife && heart) {
+      const knifeCenterX = knife.left + knife.width / 2;
+      const knifeCenterY = knife.top + knife.height / 2;
+
+      const isOverHeart =
+        knifeCenterX >= heart.left &&
+        knifeCenterX <= heart.right &&
+        knifeCenterY >= heart.top &&
+        knifeCenterY <= heart.bottom;
+
+      if (isOverHeart) {
+        const secret = crypto.randomUUID();
+
+        sessionStorage.setItem("PainAccess", secret);
+
+        navigate(`/Pain/${secret}`);
+        return;
+      }
+    }
 
     setIsKnifeDragging(false);
 
@@ -678,6 +699,7 @@ function App() {
           style={{ height: `${pageHeight}px` }}
         >
           <img
+            ref={knifeImageRef}
             src={Knife}
             alt="Draggable Knife"
             draggable={false}
