@@ -4,8 +4,8 @@
 .font-pixel {
   font-family: "Rubik Iso", sans-serif;
   font-size: 45px;
-  color: #ffee00;
-  text-shadow: 2px 2px 1px #bdca00;
+  color: #ff0000;
+  text-shadow: 3px 3px 1px #1e00ca;
   word-spacing: 5px;
   text-transform: uppercase;
 }

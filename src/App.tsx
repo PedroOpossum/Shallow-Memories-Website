@@ -137,9 +137,9 @@ function generateEyes(
       const pixelY = MOBILE_TOP_OFFSET + Math.random() * Math.max(0, availableHeight - height) + height / 2;
 
       const overlaps = eyes.some((eye) => {
-      const eyeX = (eye.x / 100) * screenWidth;
-      const eyeY = (eye.y / 100) * pageHeight;
-      const eyeHeight = eye.size * 0.67;
+        const eyeX = (eye.x / 100) * screenWidth;
+        const eyeY = (eye.y / 100) * pageHeight;
+        const eyeHeight = eye.size * 0.67;
 
         return (
           Math.abs(eyeX - pixelX) <
@@ -191,6 +191,13 @@ function App() {
 
   const [heartPosition, setHeartPosition] =
     useState<HeartPosition | null>(null);
+
+  // Three-click eye interaction.
+  const [eyeClickCount, setEyeClickCount] = useState(0);
+
+  function handleEyeClick() {
+    setEyeClickCount((previous) => Math.min(previous + 1, 3));
+  }
 
   // Measure the full page and generate eyes.
   useEffect(() => {
@@ -393,15 +400,53 @@ function App() {
         ref={whiteBoxRef}
         className={`relative z-10 mx-auto mt-8 bg-white ${
           isMobile
-            ? "w-[200px] h-[400px]"
+            ? "w-[200px] h-[800px]"
             : "w-[900px] h-[900px]"
         }`}
       >
 
-      <p className="absolute top-0 left-0 font-pixel2">Shallow Memories is a rhythmic journey through the corridors of memory.</p>
-      
+     
 
-        
+        <p className="absolute top-0 left-1/2 -translate-x-1/2 w-full font-pixel2 text-center">
+          Shallow Memories is a rhythmic journey through the corridors of a traumatic
+          <span className=" !text-[#fbff00] [text-shadow:1px_1px_1px_#a4a700] md:[text-shadow:2px_2px_2px_#a4a700]">
+            {" "}memory
+          </span>. There you'll find yourself in a world where the echoes of a forgotten past resonate with every beat. As you progress, you'll uncover hidden truths and confront the shadows that linger in your mind.
+
+          <span className="block text-[13px] md:text-[30px] mt-10 underline decoration-black decoration-2 underline-offset-4">
+            Characters
+          </span>
+
+          <ul className="list-disc list-outside mt-4 text-left pl-5 space-y-2 md:pl-10 md:space-y-4">
+            <li>Kai: The heroic adventurer </li>
+            <li>Nadia: The awesome sidequest companion </li>
+            <li>ⰁⰟⰅⰂⰓⰟⰓ: DᴇⱯᴅ</li>
+          </ul>
+
+          {/* Small Black Box with Eye */}
+          <div className="relative mx-auto mt-8 w-[100px] h-[100px] md:w-[150px] md:h-[150px] bg-black flex items-center justify-center z-20">
+          {eyeClickCount < 3 && (
+            <div
+              onClick={handleEyeClick}
+              className="cursor-pointer transition-all duration-500"
+              style={{
+                filter:
+                  eyeClickCount === 0
+                    ? "none"
+                    : eyeClickCount === 1
+                    ? "brightness(1.3) saturate(3) hue-rotate(339deg)"
+                    : "brightness(1.3) saturate(3) hue-rotate(691deg)",
+              }}
+            >
+              <Eye x={50} y={50} size={window.innerWidth < 768 ? 100 : 200} />
+            </div>
+          )}
+          </div>
+
+          <span className="block text-[13px] md:text-[30px] mt-10 underline decoration-black decoration-2 underline-offset-4">
+            Trigger Warnings
+          </span>
+        </p>
       </div>
 
       {/* Falling / Draggable Heart */}
