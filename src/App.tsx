@@ -32,6 +32,17 @@ const MAX_ATTEMPTS = 500;
 const MOBILE_MARGIN = 12;
 const MOBILE_TOP_OFFSET = 180;
 
+function createPainAccessSecret() {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 function generateEyes(
   screenWidth: number,
   pageHeight: number
@@ -588,7 +599,7 @@ function App() {
           event.currentTarget.releasePointerCapture(event.pointerId);
         }
 
-        const secret = crypto.randomUUID();
+        const secret = createPainAccessSecret();
 
         sessionStorage.setItem("PainAccess", secret);
 
