@@ -30,10 +30,10 @@ function Pain() {
     family: "Your family... they don't understand you, do they?",
     abuse: "The scars run deep, both inside and outside the house.",
     murder: "A breaking point for escapism",
-    suicide: "Find me Kai"
-    kai: "I'm here, Kai. I'm always here for you."
-    nadia: "Don't leave me"
-    ⰁⰟⰅⰂⰓⰟⰓ: "Please remember me Kai",
+    suicide: "Find me Kai",
+    kai: "I'm here, Kai. I'm always here for you.",
+    nadia: "Don't leave me",
+    "ⰁⰟⰅⰂⰓⰟⰓ": "Please remember me Kai",
     
     
   };
