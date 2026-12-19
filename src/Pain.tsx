@@ -33,7 +33,7 @@ function Pain() {
     suicide: "Find me Kai",
     kai: "I'm here, Kai. I'm always here for you.",
     nadia: "Don't leave me",
-    "ⰁⰟⰅⰂⰓⰟⰓ": "Please remember me Kai",
+    "\u2C31\u2C4F\u2C35\u2C32\u2C43\u2C4F\u2C43": "Please remember me Kai",
     
     
   };
