@@ -1,5 +1,6 @@
 
 import { Navigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 
 function Pain() {
   const { secret } = useParams();
@@ -8,12 +9,85 @@ function Pain() {
     !!secret &&
     sessionStorage.getItem("PainAccess") === secret;
 
+  const [text, setText] = useState("");
+  const [dialogue, setDialogue] = useState("");
+  const dialogueRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (dialogue) {
+      dialogueRef.current?.focus();
+    }
+  }, [dialogue]);
+
   if (!hasAccess) {
     return <Navigate to="/" replace />;
   }
 
+  const responses: Record<string, string> = {
+    love: "I wonder how long it will last...",
+  };
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const word = text.trim().toLowerCase();
+
+    if (responses[word]) {
+      setDialogue(responses[word]);
+    } else {
+      setDialogue("");
+    }
+  }
+
+  function handleDialogueKeyDown(
+    event: React.KeyboardEvent<HTMLDivElement>
+  ) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      setDialogue("");
+      setText("");
+    }
+  }
+
   return (
-    <div className="min-h-screen w-full bg-black"></div>
+    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-black px-6">
+
+      {!dialogue && (
+        <form onSubmit={handleSubmit} className="w-full max-w-2xl">
+          <input
+            type="text"
+            aria-label="Text input"
+            autoFocus
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            className="font-pixel2 w-full bg-transparent px-4 py-5 text-center text-xl sm:text-2xl md:text-3xl tracking-[0.2em] sm:tracking-[0.3em] text-white! caret-white outline-none"
+          />
+        </form>
+      )}
+
+      {dialogue && (
+        <div
+          ref={dialogueRef}
+          tabIndex={0}
+          onKeyDown={handleDialogueKeyDown}
+          className="flex w-full flex-wrap justify-center text-center outline-none"
+        >
+          {dialogue.split("").map((character, index) => (
+            <span
+              key={index}
+              className="font-pixel2 inline-block text-xl sm:text-2xl md:text-3xl text-white!"
+              style={{
+                animation: "wave 1.5s ease-in-out infinite",
+                animationDelay: `-${index * 0.08}s`,
+              }}
+            >
+              {character === " " ? "\u00A0" : character}
+            </span>
+          ))}
+        </div>
+      )}
+
+    </main>
   );
 }
 

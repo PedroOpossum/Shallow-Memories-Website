@@ -646,7 +646,7 @@ function App() {
           ref={emptyHeartRef}
           src={Empty_heart}
           alt="Empty Frame Heart"
-          className={isMobile ? "w-[60px]" : "w-[110px]"}
+          className={isMobile ? "w-15" : "w-27.5"}
           draggable={false}
         />
       </div>
@@ -665,13 +665,13 @@ function App() {
         ref={whiteBoxRef}
         className={`relative z-10 mx-auto mt-8 bg-white ${
           isMobile
-            ? "w-[200px] h-[800px]"
-            : "w-[900px] h-[900px]"
+            ? "w-50 h-200"
+            : "w-225 h-225"
         }`}
       >
         <p className="absolute top-0 left-1/2 -translate-x-1/2 w-full font-pixel2 text-center">
           Shallow Memories is a rhythmic journey through the corridors of a traumatic
-          <span className=" !text-[#fbff00] [text-shadow:1px_1px_1px_#a4a700] md:[text-shadow:2px_2px_2px_#a4a700]">
+          <span className=" text-[#fbff00]! [text-shadow:1px_1px_1px_#a4a700] md:[text-shadow:2px_2px_2px_#a4a700]">
             {" "}memory
           </span>. There you'll find yourself in a world where the echoes of a forgotten past resonate with every beat. As you progress, you'll uncover hidden truths and confront the shadows that linger in your mind.
 
@@ -688,7 +688,7 @@ function App() {
           {/* Small Black Box with Eye */}
           <div
             ref={knifeOriginRef}
-            className="relative mx-auto mt-8 w-[100px] h-[100px] md:w-[150px] md:h-[150px] bg-black flex items-center justify-center z-20"
+            className="relative mx-auto mt-8 w-25 h-25 md:w-37.5 md:h-37.5 bg-black flex items-center justify-center z-20"
           >
             {eyeClickCount < 3 && (
               <div
@@ -721,7 +721,7 @@ function App() {
       {/* Falling / Draggable Knife */}
       {knifePosition && (
         <div
-          className="absolute top-0 left-0 w-full pointer-events-none z-[10000]"
+          className="absolute top-0 left-0 w-full pointer-events-none z-10000"
           style={{ height: `${pageHeight}px` }}
         >
           <img
@@ -753,7 +753,7 @@ function App() {
 
       {/* Falling / Draggable Heart */}
       <div
-        className="absolute top-0 left-0 w-full pointer-events-none z-[9999]"
+        className="absolute top-0 left-0 w-full pointer-events-none z-9999"
         style={{ height: `${pageHeight}px` }}
       >
         <img
