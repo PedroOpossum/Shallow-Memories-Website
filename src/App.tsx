@@ -715,6 +715,13 @@ function App() {
           <span className="block text-[13px] md:text-[30px] mt-10 underline decoration-black decoration-2 underline-offset-4">
             Trigger Warnings
           </span>
+
+           <ul className="list-disc list-outside mt-4 text-left pl-5 space-y-2 md:pl-10 md:space-y-4">
+            <li>Suicide/Suicidal Ideations </li>
+            <li>Abuse</li>
+            <li>Anxiety</li>
+          </ul>
+
         </p>
       </div>
 

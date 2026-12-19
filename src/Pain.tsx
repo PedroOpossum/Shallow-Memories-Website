@@ -25,6 +25,17 @@ function Pain() {
 
   const responses: Record<string, string> = {
     love: "I wonder how long it will last...",
+    pain: "You can't escape it, can you?",
+    memory: "The past is a heavy burden, don't you agree Kai?",
+    family: "Your family... they don't understand you, do they?",
+    abuse: "The scars run deep, both inside and outside the house.",
+    murder: "A breaking point for escapism",
+    suicide: "Find me Kai"
+    kai: "I'm here, Kai. I'm always here for you."
+    nadia: "Don't leave me"
+    ⰁⰟⰅⰂⰓⰟⰓ: "Please remember me Kai",
+    
+    
   };
 
   function resetDialogue() {
