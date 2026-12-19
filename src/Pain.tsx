@@ -27,6 +27,11 @@ function Pain() {
     love: "I wonder how long it will last...",
   };
 
+  function resetDialogue() {
+    setDialogue("");
+    setText("");
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -44,13 +49,17 @@ function Pain() {
   ) {
     if (event.key === "Enter") {
       event.preventDefault();
-      setDialogue("");
-      setText("");
+      resetDialogue();
     }
   }
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-black px-6">
+    <main
+      onClick={dialogue ? resetDialogue : undefined}
+      className={`flex min-h-screen w-full flex-col items-center justify-center bg-black px-6 ${
+        dialogue ? "cursor-pointer" : ""
+      }`}
+    >
 
       {!dialogue && (
         <form onSubmit={handleSubmit} className="w-full max-w-2xl">
