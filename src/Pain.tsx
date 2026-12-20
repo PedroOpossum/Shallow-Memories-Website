@@ -28,10 +28,10 @@ function Pain() {
     pain: "You can't escape it, can you?",
     memory: "The past is a heavy burden, don't you agree Kai?",
     family: "Your family... they don't understand you, do they?",
-    abuse: "The scars run deep, both inside and outside the house.",
+    abuse: "The scars run deep, both inside and outside the house",
     murder: "A breaking point for escapism",
     suicide: "Find me Kai",
-    kai: "I'm here, Kai. I'm always here for you.",
+    kai: "I'm here, Kai. I'm always here for you",
     nadia: "Don't leave me",
     "\u2C31\u2C4F\u2C35\u2C32\u2C43\u2C4F\u2C43": "Please remember me Kai",
     
@@ -90,14 +90,14 @@ function Pain() {
           ref={dialogueRef}
           tabIndex={0}
           onKeyDown={handleDialogueKeyDown}
-          className="flex w-full flex-wrap justify-center text-center outline-none"
+          className="flex w-full wrap-anywhere justify-center text-center outline-none"
         >
           {dialogue.split("").map((character, index) => (
             <span
               key={index}
-              className="font-pixel2 inline-block text-xl sm:text-2xl md:text-3xl text-white!"
+              className="font-pixel2 block text-xl sm:text-2xl md:text-3xl text-white!"
               style={{
-                animation: "wave 1.5s ease-in-out infinite",
+                animation: "wave 2.5s ease-in-out infinite",
                 animationDelay: `-${index * 0.08}s`,
               }}
             >

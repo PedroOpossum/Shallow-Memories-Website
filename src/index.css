@@ -16,13 +16,18 @@
   font-size: 25px;
   color: #000000;
   word-spacing: 5px;
+  text-wrap: wrap;
 }
+
 
 @media (max-width: 767px) {
   .font-pixel2 {
     font-size: 11px;
   }
 }
+
+
+
 
 
 html,
