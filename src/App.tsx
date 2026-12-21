@@ -6,6 +6,7 @@ import Eye from "./Eye-tracker";
 import Full_heart from "./assets/full_heart.png";
 import Empty_heart from "./assets/empty_heart.png";
 import Knife from "./assets/Knife.png";
+import ⰁⰟⰅⰂⰓⰟⰓ from "./assets/ⰁⰟⰅⰂⰓⰟⰓ.png"
 
 interface EyeData {
   id: number;
@@ -665,8 +666,8 @@ function App() {
         ref={whiteBoxRef}
         className={`relative z-10 mx-auto mt-8 bg-white ${
           isMobile
-            ? "w-50 h-200"
-            : "w-225 h-225"
+            ? "w-50 h-220"
+            : "w-225 h-310"
         }`}
       >
         <p className="absolute top-0 left-1/2 -translate-x-1/2 w-full font-pixel2 text-center">
@@ -679,16 +680,21 @@ function App() {
             Characters
           </span>
 
-          <ul className="list-disc list-outside mt-4 text-left pl-5 space-y-2 md:pl-10 md:space-y-4">
+          <ul className="w-full mx-auto mt-15 list-none text-center space-y-4 md:list-disc md:list-outside md:text-left md:pl-10 md:space-y-15 [&>li]:flex [&>li]:flex-col [&>li]:items-center [&>li]:text-center [&>li]:gap-4 md:[&>li]:flex-row md:[&>li]:text-left md:[&>li]:gap-15 [&>li>img]:h-[5.5em] [&>li>img]:w-auto [&>li>img]:object-contain">
             <li>Kai: The heroic adventurer </li>
             <li>Nadia: The awesome sidequest companion </li>
-            <li>ⰁⰟⰅⰂⰓⰟⰓ: DᴇⱯᴅ</li>
+            <li>ⰁⰟⰅⰂⰓⰟⰓ: DᴇⱯᴅ
+              <img 
+                src={ⰁⰟⰅⰂⰓⰟⰓ}
+                alt="ⰁⰟⰅⰂⰓⰟⰓ"
+              />
+            </li>
           </ul>
 
           {/* Small Black Box with Eye */}
           <div
             ref={knifeOriginRef}
-            className="relative mx-auto mt-8 w-25 h-25 md:w-37.5 md:h-37.5 bg-black flex items-center justify-center z-20"
+            className="relative mx-auto mt-8 w-25 translate-y-15 h-25 md:w-37.5 md:h-37.5 bg-black flex items-center justify-center z-20"
           >
             {eyeClickCount < 3 && (
               <div
@@ -712,7 +718,7 @@ function App() {
             )}
           </div>
 
-          <span className="block text-[13px] md:text-[30px] mt-10 underline decoration-black decoration-2 underline-offset-4">
+          <span className="block text-[13px] md:text-[30px] mt-40 underline decoration-black decoration-2 underline-offset-4">
             Trigger Warnings
           </span>
 
