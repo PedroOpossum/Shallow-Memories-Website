@@ -7,6 +7,7 @@ import Full_heart from "./assets/full_heart.png";
 import Empty_heart from "./assets/empty_heart.png";
 import Knife from "./assets/Knife.png";
 import ⰁⰟⰅⰂⰓⰟⰓ from "./assets/ⰁⰟⰅⰂⰓⰟⰓ.png"
+import Nadia from "./assets/Nadia.png"
 
 interface EyeData {
   id: number;
@@ -666,11 +667,11 @@ function App() {
         ref={whiteBoxRef}
         className={`relative z-10 mx-auto mt-8 bg-white ${
           isMobile
-            ? "w-50 h-220"
-            : "w-225 h-310"
+            ? "w-50"
+            : "w-225"
         }`}
       >
-        <p className="absolute top-0 left-1/2 -translate-x-1/2 w-full font-pixel2 text-center">
+        <div className="w-full font-pixel2 text-center">
           Shallow Memories is a rhythmic journey through the corridors of a traumatic
           <span className=" text-[#fbff00]! [text-shadow:1px_1px_1px_#a4a700] md:[text-shadow:2px_2px_2px_#a4a700]">
             {" "}memory
@@ -680,13 +681,20 @@ function App() {
             Characters
           </span>
 
-          <ul className="w-full mx-auto mt-15 list-none text-center space-y-4 md:list-disc md:list-outside md:text-left md:pl-10 md:space-y-15 [&>li]:flex [&>li]:flex-col [&>li]:items-center [&>li]:text-center [&>li]:gap-4 md:[&>li]:flex-row md:[&>li]:text-left md:[&>li]:gap-15 [&>li>img]:h-[5.5em] [&>li>img]:w-auto [&>li>img]:object-contain">
+          <ul className="w-full mx-auto mt-15 list-none text-center space-y-4 md:list-disc md:list-outside md:text-left md:pl-10 md:space-y-15 [&>li]:flex [&>li]:flex-col [&>li]:items-center [&>li]:text-center [&>li]:gap-4 md:[&>li]:flex-row md:[&>li]:text-left md:[&>li]:gap-15 [&>li>img]:w-auto [&>li>img]:object-contain">
             <li>Kai: The heroic adventurer </li>
-            <li>Nadia: The awesome sidequest companion </li>
+            <li>Nadia: The awesome sidequest companion 
+              <img 
+               src = {Nadia}
+               alt = "Nadia"
+               className="md:w-55!"
+               />
+            </li>
             <li>ⰁⰟⰅⰂⰓⰟⰓ: DᴇⱯᴅ
               <img 
                 src={ⰁⰟⰅⰂⰓⰟⰓ}
                 alt="ⰁⰟⰅⰂⰓⰟⰓ"
+                className="md:w-25!"
               />
             </li>
           </ul>
@@ -728,7 +736,7 @@ function App() {
             <li>Murder</li>
           </ul>
 
-        </p>
+        </div>
       </div>
 
       {/* Falling / Draggable Knife */}
