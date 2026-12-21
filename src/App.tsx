@@ -681,7 +681,7 @@ function App() {
             Characters
           </span>
 
-          <ul className="w-full mx-auto mt-15 list-none text-center space-y-4 md:list-disc md:list-outside md:text-left md:pl-10 md:space-y-15 [&>li]:flex [&>li]:flex-col [&>li]:items-center [&>li]:text-center [&>li]:gap-4 md:[&>li]:flex-row md:[&>li]:text-left md:[&>li]:gap-15 [&>li>img]:w-auto [&>li>img]:object-contain">
+          <ul className="w-full mx-auto mt-15 list-none text-center space-y-4 md:list-disc md:list-outside md:text-left md:pl-10 md:space-y-15 [&>li]:flex [&>li]:flex-col [&>li]:items-center [&>li]:text-center [&>li]:gap-4 md:[&>li]:flex-row md:[&>li]:text-left md:[&>li]:gap-15 [&>li>img]:w-auto [&>li>img]:object-contain [&>li>img]:[image-rendering:pixelated]">
             <li>Kai: The heroic adventurer </li>
             <li>Nadia: The awesome sidequest companion 
               <img 
