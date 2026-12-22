@@ -16,58 +16,188 @@ function Pain() {
 
   const dialogueRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const beepRef = useRef<HTMLAudioElement>(null);
 
-  // Focus dialogue when it appears
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const beepBufferRef = useRef<AudioBuffer | null>(null);
+  const loadingRef = useRef<Promise<AudioBuffer> | null>(null);
+
+  const beepSequenceIdRef = useRef(0);
+  const activeSourcesRef = useRef(
+    new Set<AudioBufferSourceNode>()
+  );
+
+  // Create or reuse the AudioContext.
+  function getAudioContext(): AudioContext {
+    const existing = audioContextRef.current;
+
+    if (existing && existing.state !== "closed") {
+      return existing;
+    }
+
+    const context = new AudioContext();
+    audioContextRef.current = context;
+
+    return context;
+  }
+
+  // Load and decode the beep audio only once.
+  async function getBeepBuffer(
+    context: AudioContext
+  ): Promise<AudioBuffer> {
+    if (beepBufferRef.current) {
+      return beepBufferRef.current;
+    }
+
+    let loading = loadingRef.current;
+
+    if (!loading) {
+      loading = fetch(Beep)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Failed to fetch beep audio");
+          }
+
+          return response.arrayBuffer();
+        })
+        .then((arrayBuffer) => {
+          return context.decodeAudioData(arrayBuffer);
+        });
+
+      loadingRef.current = loading;
+    }
+
+    try {
+      const buffer = await loading;
+
+      beepBufferRef.current = buffer;
+
+      return buffer;
+    } finally {
+      if (loadingRef.current === loading) {
+        loadingRef.current = null;
+      }
+    }
+  }
+
+  // Stop all currently playing or scheduled beeps.
+  function stopBeeps() {
+    beepSequenceIdRef.current++;
+
+    activeSourcesRef.current.forEach((source) => {
+      try {
+        source.stop();
+      } catch {
+        // Source may have already stopped.
+      }
+    });
+
+    activeSourcesRef.current.clear();
+  }
+
+  // Play one beep for each word and whitespace group.
+  async function playBeeps(
+    message: string,
+    context: AudioContext,
+    resumePromise: Promise<void>,
+    sequenceId: number
+  ) {
+    try {
+      await resumePromise;
+
+      const buffer = await getBeepBuffer(context);
+
+      // Ignore this sequence if dialogue was reset.
+      if (sequenceId !== beepSequenceIdRef.current) {
+        return;
+      }
+
+      // Resume again if the browser suspended the context.
+      if (context.state !== "running") {
+        await context.resume();
+      }
+
+      if (
+        context.state !== "running" ||
+        sequenceId !== beepSequenceIdRef.current
+      ) {
+        return;
+      }
+
+      const tokens = message.trim().split(/\s+/).filter(Boolean);
+
+      // 1.5 times closer together without changing pitch.
+      const interval = buffer.duration / 1.4;
+
+      const startTime = context.currentTime;
+
+      tokens.forEach((_, index) => {
+        const source = context.createBufferSource();
+        const gain = context.createGain();
+
+        source.buffer = buffer;
+
+        // Keep the original pitch and playback speed.
+        source.playbackRate.value = 1;
+
+        // Beep volume.
+        gain.gain.value = 0.04;
+
+        source.connect(gain);
+        gain.connect(context.destination);
+
+        activeSourcesRef.current.add(source);
+
+        source.onended = () => {
+          activeSourcesRef.current.delete(source);
+          source.disconnect();
+          gain.disconnect();
+        };
+
+        // Schedule playback using the Web Audio clock.
+        source.start(startTime + index * interval);
+      });
+    } catch (error) {
+      console.error("Beep playback failed:", error);
+    }
+  }
+
+  // Automatically attempt to play background wind.
+  useEffect(() => {
+    const wind = audioRef.current;
+
+    if (!wind) return;
+
+    wind.volume = 0.023;
+    wind.loop = true;
+
+    wind.play().catch((error) => {
+      console.error("Wind autoplay was blocked:", error);
+    });
+  }, []);
+
+  // Focus dialogue when it appears.
   useEffect(() => {
     if (dialogue) {
       dialogueRef.current?.focus();
     }
   }, [dialogue]);
 
-  // Background wind audio
+  // Stop audio and close the AudioContext when unmounting.
   useEffect(() => {
-    const audio = audioRef.current;
-
-    if (audio) {
-      audio.volume = 0.3;
-      audio.loop = true;
-      audio.play().catch(() => {});
-    }
-  }, []);
-
-  // Plays a beep for each whitespace and word
-  useEffect(() => {
-    const beep = beepRef.current;
-
-    if (!beep || !dialogue) return;
-
-    const words = dialogue.trim().split(/(\s+)/).filter(Boolean);
-    let index = 0;
-    let cancelled = false;
-
-    beep.volume = 0.35;
-    beep.playbackRate = 1.5;
-
-    function playNext() {
-      if (cancelled || index >= words.length) return;
-
-      beep!.currentTime = 0;
-      beep!.play().catch(() => {});
-
-      index++;
-    }
-
-    beep.addEventListener("ended", playNext);
-    playNext();
-
     return () => {
-      cancelled = true;
-      beep.pause();
-      beep.currentTime = 0;
-      beep.removeEventListener("ended", playNext);
+      stopBeeps();
+
+      const context = audioContextRef.current;
+
+      audioContextRef.current = null;
+      beepBufferRef.current = null;
+      loadingRef.current = null;
+
+      if (context && context.state !== "closed") {
+        void context.close();
+      }
     };
-  }, [dialogue]);
+  }, []);
 
   if (!hasAccess) {
     return <Navigate to="/" replace />;
@@ -83,23 +213,58 @@ function Pain() {
     suicide: "Find me Kai",
     kai: "I'm here, Kai. I'm always here for you",
     nadia: "Don't leave me",
-    "\u2C31\u2C4F\u2C35\u2C32\u2C43\u2C4F\u2C43": "Please remember me Kai"
+    "\u2C31\u2C4F\u2C35\u2C32\u2C43\u2C4F\u2C43":
+      "Please remember me Kai"
   };
 
   function resetDialogue() {
+    stopBeeps();
     setDialogue("");
     setText("");
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    const word = text.trim().toLowerCase();
+    // Retry wind playback after user interaction.
+    const wind = audioRef.current;
 
-    if (responses[word]) {
-      setDialogue(responses[word]);
-    } else {
+    if (wind && wind.paused) {
+      wind.play().catch((error) => {
+        console.error("Wind playback failed:", error);
+      });
+    }
+
+    const word = text.trim().toLowerCase();
+    const response = responses[word];
+
+    // Stop any previous beep sequence.
+    stopBeeps();
+
+    if (!response) {
       setDialogue("");
+      return;
+    }
+
+    setDialogue(response);
+
+    try {
+      // Create and resume the context during user interaction.
+      const context = getAudioContext();
+      const resumePromise = context.resume();
+
+      const sequenceId = beepSequenceIdRef.current;
+
+      void playBeeps(
+        response,
+        context,
+        resumePromise,
+        sequenceId
+      );
+    } catch (error) {
+      console.error("AudioContext initialization failed:", error);
     }
   }
 
@@ -124,16 +289,14 @@ function Pain() {
         ref={audioRef}
         src={Wind}
         loop
-      />
-
-      {/* Word-by-word beep */}
-      <audio
-        ref={beepRef}
-        src={Beep}
+        preload="auto"
       />
 
       {!dialogue && (
-        <form onSubmit={handleSubmit} className="w-full max-w-2xl">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full max-w-2xl"
+        >
           <input
             type="text"
             aria-label="Text input"
