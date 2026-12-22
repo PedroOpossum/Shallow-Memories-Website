@@ -1,6 +1,8 @@
 
 import { Navigate, useParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
+import Wind from "./assets/Wind.mp3";
+import Beep from "./assets/Beep.wav";
 
 function Pain() {
   const { secret } = useParams();
@@ -11,12 +13,60 @@ function Pain() {
 
   const [text, setText] = useState("");
   const [dialogue, setDialogue] = useState("");
-  const dialogueRef = useRef<HTMLDivElement>(null);
 
+  const dialogueRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const beepRef = useRef<HTMLAudioElement>(null);
+
+  // Focus dialogue when it appears
   useEffect(() => {
     if (dialogue) {
       dialogueRef.current?.focus();
     }
+  }, [dialogue]);
+
+  // Background wind audio
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    if (audio) {
+      audio.volume = 0.3;
+      audio.loop = true;
+      audio.play().catch(() => {});
+    }
+  }, []);
+
+  // Plays a beep for each whitespace and word
+  useEffect(() => {
+    const beep = beepRef.current;
+
+    if (!beep || !dialogue) return;
+
+    const words = dialogue.trim().split(/(\s+)/).filter(Boolean);
+    let index = 0;
+    let cancelled = false;
+
+    beep.volume = 0.35;
+    beep.playbackRate = 1.5;
+
+    function playNext() {
+      if (cancelled || index >= words.length) return;
+
+      beep!.currentTime = 0;
+      beep!.play().catch(() => {});
+
+      index++;
+    }
+
+    beep.addEventListener("ended", playNext);
+    playNext();
+
+    return () => {
+      cancelled = true;
+      beep.pause();
+      beep.currentTime = 0;
+      beep.removeEventListener("ended", playNext);
+    };
   }, [dialogue]);
 
   if (!hasAccess) {
@@ -69,6 +119,18 @@ function Pain() {
         dialogue ? "cursor-pointer" : ""
       }`}
     >
+      {/* Background wind */}
+      <audio
+        ref={audioRef}
+        src={Wind}
+        loop
+      />
+
+      {/* Word-by-word beep */}
+      <audio
+        ref={beepRef}
+        src={Beep}
+      />
 
       {!dialogue && (
         <form onSubmit={handleSubmit} className="w-full max-w-2xl">
@@ -104,7 +166,6 @@ function Pain() {
           ))}
         </div>
       )}
-
     </main>
   );
 }
