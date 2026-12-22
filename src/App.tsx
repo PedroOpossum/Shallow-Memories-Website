@@ -8,6 +8,7 @@ import Empty_heart from "./assets/empty_heart.png";
 import Knife from "./assets/Knife.png";
 import ⰁⰟⰅⰂⰓⰟⰓ from "./assets/ⰁⰟⰅⰂⰓⰟⰓ.png"
 import Nadia from "./assets/Nadia.png"
+import Kai from "./assets/Kai.png"
 
 interface EyeData {
   id: number;
@@ -676,13 +677,19 @@ function App() {
           <span className=" text-[#fbff00]! [text-shadow:1px_1px_1px_#a4a700] md:[text-shadow:2px_2px_2px_#a4a700]">
             {" "}memory
           </span>. There you'll find yourself in a world where the echoes of a forgotten past resonate with every beat. As you progress, you'll uncover hidden truths and confront the shadows that linger in your mind.
-
+          
           <span className="block text-[13px] md:text-[30px] mt-10 underline decoration-black decoration-2 underline-offset-4">
             Characters
           </span>
 
           <ul className="w-full mx-auto mt-15 list-none text-center space-y-4 md:list-disc md:list-outside md:text-left md:pl-10 md:space-y-15 [&>li]:flex [&>li]:flex-col [&>li]:items-center [&>li]:text-center [&>li]:gap-4 md:[&>li]:flex-row md:[&>li]:text-left md:[&>li]:gap-15 [&>li>img]:w-auto [&>li>img]:object-contain [&>li>img]:[image-rendering:pixelated]">
-            <li>Kai: The heroic adventurer </li>
+            <li>Kai: The heroic adventurer 
+              <img
+              src ={Kai}
+              alt = "Kai"
+              className = "md:w-45!"
+              />
+            </li>
             <li>Nadia: The awesome sidequest companion 
               <img 
                src = {Nadia}
